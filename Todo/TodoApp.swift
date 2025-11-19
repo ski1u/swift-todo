@@ -1,17 +1,13 @@
-//
-//  TodoApp.swift
-//  Todo
-//
-//  Created by Steven Diep on 11/18/25.
-//
-
 import SwiftUI
 
 @main
 struct TodoApp: App {
+    @StateObject var data = Todos()
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(data)
         }
     }
 }

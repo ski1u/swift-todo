@@ -1,19 +1,21 @@
-//
-//  ContentView.swift
-//  Todo
-//
-//  Created by Steven Diep on 11/18/25.
-//
-
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject var data: Todos
+    
     var body: some View {
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+            Logo()
+            TodoFormView()
+            VStack {
+                if data.todos.isEmpty {
+                    Text("Seems like there's no tasks here.. Try adding one!")
+                } else {
+                    ForEach(data.todos) {todo in
+                        TodoCardView(todo: todo)
+                    }
+                }
+            }
         }
         .padding()
     }
@@ -21,4 +23,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+        .environmentObject(Todos())
 }
