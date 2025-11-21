@@ -2,28 +2,34 @@
 import SwiftUI
 
 struct TodoCardView: View {
-    let todo: Todo
+    var todo: Todo
     
     var body: some View {
         VStack {
             VStack(alignment: .leading) {
                 Text(todo.title)
-                    .textFieldStyle(.plain)
-                    .bold()
+                    .font(.headline)
+                    .fontWeight(.semibold)
                     .foregroundColor(.white)
-                    .background(Color.clear)
                 Divider()
-                    .foregroundColor(.white)
+                    .background(.white)
                     .padding(.bottom, 8)
                 Text(todo.desc)
-                    .font(.caption)
+                    .font(.callout)
+                    .foregroundColor(.white)
             }
-            .frame(maxWidth: 175)
             .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(hex: "#444"))
-            .cornerRadius(12)
+            .cornerRadius(20)
+            .shadow(color: Color.black.opacity(0.3), radius: 12, y: 6)
         }
-        .padding()
+    }
+}
+
+extension TodoCardView {
+    func toggleCompletion() -> Void {
+        // todo.isComplete.toggle()
     }
 }
 

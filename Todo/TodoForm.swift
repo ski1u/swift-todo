@@ -1,47 +1,120 @@
 import SwiftUI
 
 struct TodoFormView: View {
-    @State private var title: String = ""
-    @State private var desc: String = ""
+    @State var todo = Todo(title: "", desc: "")
+    @EnvironmentObject var data: Todos
+    
+    @State private var titleError: String? = nil
+    @State private var descError: String? = nil
+    
+    @FocusState private var focusedField: Field?
+    enum Field {
+        case title
+        case desc
+    }
     
     var body: some View {
         VStack {
             VStack(alignment: .leading) {
-                TextField("Task Title", text: $title)
-                    .textFieldStyle(.plain)
-                    .bold()
-                    .foregroundColor(.white)
-                    .background(Color.clear)
-                Divider()
-                    .foregroundColor(.white)
+                ZStack(alignment: .leading) {
+                    if todo.title.isEmpty {
+                        Text("Task Title")
+                            .foregroundColor(Color(hex: "#999"))
+                            .bold()
+                            .font(.headline)
+                    }
+                    TextField("Task Title", text: $todo.title)
+                        .textFieldStyle(.plain)
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .bold()
+                        .background(Color.clear)
+                        .scrollContentBackground(.hidden)
+                        .focused($focusedField, equals: .title)
+                        .onChange(of: todo.title) {
+                            validateTitle()
+                        }
+                        .onSubmit {
+                            if validateTitle() {
+                                focusedField = .desc
+                            }
+                        }
+                }
+                Divider().background(.white)
                 ZStack(alignment: .topLeading) {
-                    if desc.isEmpty {
-                        Text("Task Desc")
-                            .foregroundColor(.gray)
-                            .font(.caption)
+                    if todo.desc.isEmpty {
+                        Text("Task Description")
+                            .foregroundColor(Color(hex: "#999"))
+                            .font(.callout)
                             .padding(.leading, 4)
+                            .padding(.top, 8)
                     }
                     
-                    TextEditor(text: $desc)
+                    TextEditor(text: $todo.desc)
                         .frame(maxHeight: 75)
+                        .foregroundColor(.white)
+                        .font(.callout)
                         .scrollContentBackground(.hidden)
                         .background(Color.clear)
+                        .focused($focusedField, equals: .desc)
+                        .onChange(of: todo.desc) {
+                            validateDesc()
+                        }
                 }
-                Divider().foregroundColor(.white)
-                Button("Submit") {
-                    
+                Divider().background(.white)
+                Button(action: handleSubmit) {
+                    Text("Submit")
+                        .foregroundColor(.white)
+                        .bold()
                 }
-                .background(.blue)
-                .cornerRadius(6)
-                .padding(.top, 6)
+                .buttonStyle(.borderedProminent)
+                .disabled(!isFormValid)
+                .controlSize(.regular)
+                .padding(.top, 8)
             }
-            .frame(maxWidth: 175)
             .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(hex: "#444"))
-            .cornerRadius(12)
+            .cornerRadius(20)
+            .shadow(color: Color.black.opacity(0.3), radius: 12, y: 6)
         }
     }
 }
+
+extension TodoFormView {
+    func validateTitle() -> Bool {
+        if todo.title.trimmingCharacters(in: .whitespaces).isEmpty {
+            titleError = "Title cannot be empty."
+            return false
+        }
+        titleError = nil
+        return true
+    }
+
+    func validateDesc() -> Bool {
+        if todo.desc.trimmingCharacters(in: .whitespaces).isEmpty {
+            descError = "Description cannot be empty."
+            return false
+        }
+        descError = nil
+        return true
+    }
+    
+    func handleSubmit() -> Void {
+        guard isFormValid else { return }
+        
+        withAnimation(.spring) {
+            data.todos.insert(todo, at: 0)
+        }
+    
+        todo = Todo(title: "", desc: "")
+    }
+
+    var isFormValid: Bool {
+        validateTitle() && validateDesc()
+    }
+}
+
 
 #Preview {
     TodoFormView()
