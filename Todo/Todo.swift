@@ -4,6 +4,10 @@ internal import Combine
 class Todos : ObservableObject {
     @Published var todos = [
         Todo(title: "Testing", desc: "This is a testing task", isComplete: false),
+        Todo(title: "Testing", desc: "This is a testing task", isComplete: false),
+        Todo(title: "Testing", desc: "This is a testing task", isComplete: false),
+        Todo(title: "Testing", desc: "This is a testing task", isComplete: false),
+        Todo(title: "Testing", desc: "This is a testing task", isComplete: false),
     ]
 }
 
