@@ -1,121 +1,124 @@
 import SwiftUI
 
-struct TodoFormView: View {
-    @State var todo = Todo(title: "", desc: "")
-    @EnvironmentObject var data: Todos
+struct TodoEditFormView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var todo: Todo
     
+    @State var editedTodo: Todo = Todo(title: "", desc: "")
     @State private var titleError: String? = nil
     @State private var descError: String? = nil
     
     @FocusState private var focusedField: Field?
-    enum Field {
-        case title
-        case desc
-    }
+    enum Field { case title, desc }
     
     var body: some View {
-        VStack {
-            VStack(alignment: .leading) {
-                ZStack(alignment: .leading) {
-                    if todo.title.isEmpty {
-                        Text("Task Title")
-                            .foregroundColor(Color(hex: "#999"))
+        NavigationStack {
+            ZStack(alignment: .top) {
+                Color(hex: "#222").ignoresSafeArea()
+                VStack(alignment: .leading) {
+                    ZStack(alignment: .leading) {
+                        if editedTodo.title.isEmpty {
+                            Text("Task Title")
+                                .foregroundColor(Color(hex: "#999"))
+                                .bold()
+                                .font(.title)
+                        }
+                        TextField("Task Title", text: $editedTodo.title)
+                            .textFieldStyle(.plain)
+                            .font(.title)
+                            .foregroundColor(.white)
                             .bold()
-                            .font(.headline)
-                    }
-                    TextField("Task Title", text: $todo.title)
-                        .textFieldStyle(.plain)
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .bold()
-                        .background(Color.clear)
-                        .scrollContentBackground(.hidden)
-                        .focused($focusedField, equals: .title)
-                        .onChange(of: todo.title) {
-                            validateTitle()
-                        }
-                        .onSubmit {
-                            if validateTitle() {
-                                focusedField = .desc
+                            .background(Color.clear)
+                            .scrollContentBackground(.hidden)
+                            .focused($focusedField, equals: .title)
+                            .onChange(of: editedTodo.title) {
+                                validateTitle()
                             }
-                        }
-                }
-                Divider().background(.white)
-                ZStack(alignment: .topLeading) {
-                    if todo.desc.isEmpty {
-                        Text("Task Description")
-                            .foregroundColor(Color(hex: "#999"))
-                            .font(.callout)
-                            .padding(.leading, 4)
-                            .padding(.top, 8)
+                            .onSubmit {
+                                if validateTitle() {
+                                    focusedField = .desc
+                                }
+                            }
                     }
-                    
-                    TextEditor(text: $todo.desc)
-                        .frame(maxHeight: 75)
-                        .foregroundColor(.white)
-                        .font(.callout)
-                        .scrollContentBackground(.hidden)
-                        .background(Color.clear)
-                        .focused($focusedField, equals: .desc)
-                        .onChange(of: todo.desc) {
-                            validateDesc()
+                    Divider().background(.white)
+                    ZStack(alignment: .topLeading) {
+                        if editedTodo.desc.isEmpty {
+                            Text("Task Description")
+                                .foregroundColor(Color(hex: "#999"))
+                                .padding(.leading, 4)
+                                .padding(.top, 8)
                         }
+                        
+                        TextEditor(text: $editedTodo.desc)
+                            .frame(maxHeight: 200)
+                            .foregroundColor(.white)
+                            .scrollContentBackground(.hidden)
+                            .background(Color.clear)
+                            .focused($focusedField, equals: .desc)
+                    }
                 }
-                Divider().background(.white)
-                Button(action: handleSubmit) {
-                    Text("Submit")
-                        .foregroundColor(.white)
-                        .bold()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            saveChanges()
+                        } label: {
+                            Text("Save")
+                                .foregroundColor(.white)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!isFormValid)
+                        .controlSize(.regular)
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(!isFormValid)
-                .controlSize(.regular)
-                .padding(.top, 8)
+                .onAppear {
+                    editedTodo = todo
+                }
+                .padding()
             }
-            .padding()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(hex: "#444"))
-            .cornerRadius(20)
-            .shadow(color: Color.black.opacity(0.3), radius: 12, y: 6)
         }
     }
 }
 
-extension TodoFormView {
+extension TodoEditFormView {
     func validateTitle() -> Bool {
-        if todo.title.trimmingCharacters(in: .whitespaces).isEmpty {
+        if editedTodo.title.trimmingCharacters(in: .whitespaces).isEmpty {
             titleError = "Title cannot be empty."
             return false
         }
         titleError = nil
         return true
     }
-
-    func validateDesc() -> Bool {
-        if todo.desc.trimmingCharacters(in: .whitespaces).isEmpty {
-            descError = "Description cannot be empty."
-            return false
-        }
-        descError = nil
-        return true
+    
+    func saveChanges() -> Void {
+        guard isFormValid else { return }
+        
+        todo = editedTodo
+        todo.dateUpdated = .now
+        dismiss()
     }
     
-    func handleSubmit() -> Void {
+    func createTodo() -> Void {
         guard isFormValid else { return }
         
         withAnimation(.spring) {
-            data.todos.insert(todo, at: 0)
+            // data.todos.insert(todo, at: 0)
         }
     
         todo = Todo(title: "", desc: "")
     }
 
     var isFormValid: Bool {
-        validateTitle() && validateDesc()
+        validateTitle()
     }
 }
 
-
 #Preview {
-    TodoFormView()
+    TodoEditFormView(todo: .constant(Todo(
+        title: "Testing",
+        desc: "This is a testing task",
+        isComplete: false
+    )))
 }
