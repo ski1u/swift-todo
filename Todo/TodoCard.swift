@@ -7,24 +7,15 @@ struct TodoCardView: View {
     
     @State private var isEditing: Bool = false
     
-    let menuItems = ContextMenu {
-        Button {
-        } label: {
-            // Label("Add to Favorites", systemImage: "heart")
-        }
-        Button {=
-        } label: {
-            // Label("Show in Maps", systemImage: "mappin")
-        }
-    }
-    
     var body: some View {
         VStack {
             VStack(alignment: .leading) {
                 HStack { // Checkbox & Title
                     Button {
-                        todo.isComplete.toggle()
-                        todo.dateUpdated = .now
+                        withAnimation {
+                            todo.isComplete.toggle()
+                            todo.dateUpdated = .now
+                        }
                     } label: {
                         Image(systemName: todo.isComplete ? "checkmark.square.fill" : "square")
                             .foregroundColor(.white)
@@ -50,7 +41,26 @@ struct TodoCardView: View {
         }
         .opacity(todo.isComplete ? 0.6 : 1.0)
         
-        .contextMenu(menuItems)
+        .contextMenu {
+            Button {
+                isEditing = true
+            } label: {
+                Label("Edit", systemImage: "pencil")
+            }
+            Button {
+                withAnimation {
+                    todo.isComplete.toggle()
+                    todo.dateUpdated = .now
+                }
+            } label: {
+                Label("Complete", systemImage: "checkmark")
+            }
+            Button(role: .destructive) {
+                onDelete()
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
+        }
         
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             Button {
@@ -69,6 +79,16 @@ struct TodoCardView: View {
             } label: {
                 Label("Delete", systemImage: "trash")
             }
+        }
+        .sheet(isPresented: $isEditing) {
+            TodoFormView(todo: Binding(
+                get: { todo },
+                set: { updated in
+                    if let updated {
+                        todo = updated
+                    }
+                }
+            ))
         }
     }
 }

@@ -1,8 +1,11 @@
 import SwiftUI
 
-struct TodoEditFormView: View {
+struct TodoFormView: View {
     @Environment(\.dismiss) private var dismiss
-    @Binding var todo: Todo
+    @EnvironmentObject var data: Todos
+    
+    @Binding var todo: Todo?
+    var isEditing: Bool { todo != nil }
     
     @State var editedTodo: Todo = Todo(title: "", desc: "")
     @State private var titleError: String? = nil
@@ -63,9 +66,13 @@ struct TodoEditFormView: View {
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
-                            saveChanges()
+                            if isEditing {
+                                saveChanges()
+                            } else {
+                                createTodo()
+                            }
                         } label: {
-                            Text("Save")
+                            Text(isEditing ? "Save" : "Create")
                                 .foregroundColor(.white)
                         }
                         .buttonStyle(.borderedProminent)
@@ -74,7 +81,11 @@ struct TodoEditFormView: View {
                     }
                 }
                 .onAppear {
-                    editedTodo = todo
+                    if let existing = todo {
+                        editedTodo = existing
+                    } else {
+                        editedTodo = Todo(title: "", desc: "")
+                    }
                 }
                 .padding()
             }
@@ -82,7 +93,7 @@ struct TodoEditFormView: View {
     }
 }
 
-extension TodoEditFormView {
+extension TodoFormView {
     func validateTitle() -> Bool {
         if editedTodo.title.trimmingCharacters(in: .whitespaces).isEmpty {
             titleError = "Title cannot be empty."
@@ -96,7 +107,7 @@ extension TodoEditFormView {
         guard isFormValid else { return }
         
         todo = editedTodo
-        todo.dateUpdated = .now
+        todo?.dateUpdated = .now
         dismiss()
     }
     
@@ -104,10 +115,11 @@ extension TodoEditFormView {
         guard isFormValid else { return }
         
         withAnimation(.spring) {
-            // data.todos.insert(todo, at: 0)
+            data.todos.insert(editedTodo, at: 0)
         }
     
-        todo = Todo(title: "", desc: "")
+        editedTodo = Todo(title: "", desc: "")
+        dismiss()
     }
 
     var isFormValid: Bool {
@@ -116,7 +128,7 @@ extension TodoEditFormView {
 }
 
 #Preview {
-    TodoEditFormView(todo: .constant(Todo(
+    TodoFormView(todo: .constant(Todo(
         title: "Testing",
         desc: "This is a testing task",
         isComplete: false
