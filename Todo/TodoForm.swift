@@ -96,10 +96,10 @@ struct TodoFormView: View {
 extension TodoFormView {
     func validateTitle() -> Bool {
         if editedTodo.title.trimmingCharacters(in: .whitespaces).isEmpty {
-            titleError = "Title cannot be empty."
+            titleError = "Title cannot be empty." //Modifying state during view update, this will cause undefined behavior.
             return false
         }
-        titleError = nil
+        titleError = nil //Modifying state during view update, this will cause undefined behavior.
         return true
     }
     
@@ -123,7 +123,7 @@ extension TodoFormView {
     }
 
     var isFormValid: Bool {
-        validateTitle()
+        titleError == nil
     }
 }
 
