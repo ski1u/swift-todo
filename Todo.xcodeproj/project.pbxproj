@@ -6,6 +6,15 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A22B70822EF44A9E0053DC90 /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = A22B70812EF44A9E0053DC90 /* Auth */; };
+		A22B70842EF44A9E0053DC90 /* Functions in Frameworks */ = {isa = PBXBuildFile; productRef = A22B70832EF44A9E0053DC90 /* Functions */; };
+		A22B70862EF44A9E0053DC90 /* PostgREST in Frameworks */ = {isa = PBXBuildFile; productRef = A22B70852EF44A9E0053DC90 /* PostgREST */; };
+		A22B70882EF44A9E0053DC90 /* Realtime in Frameworks */ = {isa = PBXBuildFile; productRef = A22B70872EF44A9E0053DC90 /* Realtime */; };
+		A22B708A2EF44A9E0053DC90 /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = A22B70892EF44A9E0053DC90 /* Storage */; };
+		A22B708C2EF44A9E0053DC90 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = A22B708B2EF44A9E0053DC90 /* Supabase */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		A296E3142ECCC48A00277D0F /* Todo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Todo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +32,12 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A22B70862EF44A9E0053DC90 /* PostgREST in Frameworks */,
+				A22B70842EF44A9E0053DC90 /* Functions in Frameworks */,
+				A22B708C2EF44A9E0053DC90 /* Supabase in Frameworks */,
+				A22B70822EF44A9E0053DC90 /* Auth in Frameworks */,
+				A22B708A2EF44A9E0053DC90 /* Storage in Frameworks */,
+				A22B70882EF44A9E0053DC90 /* Realtime in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +80,12 @@
 			);
 			name = Todo;
 			packageProductDependencies = (
+				A22B70812EF44A9E0053DC90 /* Auth */,
+				A22B70832EF44A9E0053DC90 /* Functions */,
+				A22B70852EF44A9E0053DC90 /* PostgREST */,
+				A22B70872EF44A9E0053DC90 /* Realtime */,
+				A22B70892EF44A9E0053DC90 /* Storage */,
+				A22B708B2EF44A9E0053DC90 /* Supabase */,
 			);
 			productName = Todo;
 			productReference = A296E3142ECCC48A00277D0F /* Todo.app */;
@@ -94,6 +115,9 @@
 			);
 			mainGroup = A296E30B2ECCC48A00277D0F;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A22B70802EF44A9E0053DC90 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A296E3152ECCC48A00277D0F /* Products */;
 			projectDirPath = "";
@@ -248,7 +272,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = BB5T6C8H6C;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -295,7 +319,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = BB5T6C8H6C;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -357,6 +381,50 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A22B70802EF44A9E0053DC90 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase-community/supabase-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A22B70812EF44A9E0053DC90 /* Auth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A22B70802EF44A9E0053DC90 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Auth;
+		};
+		A22B70832EF44A9E0053DC90 /* Functions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A22B70802EF44A9E0053DC90 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Functions;
+		};
+		A22B70852EF44A9E0053DC90 /* PostgREST */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A22B70802EF44A9E0053DC90 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = PostgREST;
+		};
+		A22B70872EF44A9E0053DC90 /* Realtime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A22B70802EF44A9E0053DC90 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Realtime;
+		};
+		A22B70892EF44A9E0053DC90 /* Storage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A22B70802EF44A9E0053DC90 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Storage;
+		};
+		A22B708B2EF44A9E0053DC90 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A22B70802EF44A9E0053DC90 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A296E30C2ECCC48A00277D0F /* Project object */;
 }

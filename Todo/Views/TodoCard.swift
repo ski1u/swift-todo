@@ -1,11 +1,12 @@
-
 import SwiftUI
+import SwiftData
 
 struct TodoCardView: View {
-    @Binding var todo: Todo
+    let todo: Todo
     var onDelete: () -> Void = {}
     
-    @State private var isEditing: Bool = false
+    @Environment(\.modelContext) private var modelContext
+    @State private var editSheet: Bool = false
     
     var body: some View {
         VStack {
@@ -16,34 +17,39 @@ struct TodoCardView: View {
                             todo.isComplete.toggle()
                             todo.dateUpdated = .now
                         }
+                        try? modelContext.save()
                     } label: {
                         Image(systemName: todo.isComplete ? "checkmark.square.fill" : "square")
-                            .foregroundColor(.white)
+                            .foregroundColor(.primary)
                     }
                     Text(todo.title)
                         .font(.headline)
                         .fontWeight(.semibold)
-                        .foregroundColor(.white)
+                        .foregroundColor(.primary)
                         .strikethrough(todo.isComplete)
                 }
                 Divider()
-                    .background(.white)
+                    .background(.primary)
                     .padding(.bottom, 8)
-                Text(todo.desc)
+                Text(todo.desc) // Description
                     .font(.callout)
-                    .foregroundColor(.white)
+                    .foregroundColor(.secondary)
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(hex: "#444"))
+            .background(
+                UITraitCollection.current.userInterfaceStyle == .dark ? Color(hex: "#1c1c1c") : Color(.secondarySystemBackground)
+                    .opacity(1)
+            )
             .cornerRadius(20)
-            .shadow(color: Color.black.opacity(0.3), radius: 12, y: 6)
+            .shadow(color: Color.black.opacity(0.2), radius: 12, y: 2)
         }
+        .padding()
         .opacity(todo.isComplete ? 0.6 : 1.0)
         
         .contextMenu {
             Button {
-                isEditing = true
+                editSheet = true
             } label: {
                 Label("Edit", systemImage: "pencil")
             }
@@ -52,6 +58,7 @@ struct TodoCardView: View {
                     todo.isComplete.toggle()
                     todo.dateUpdated = .now
                 }
+                try? modelContext.save()
             } label: {
                 Label("Complete", systemImage: "checkmark")
             }
@@ -68,6 +75,7 @@ struct TodoCardView: View {
                     todo.isComplete.toggle()
                     todo.dateUpdated = .now
                 }
+                try? modelContext.save()
             } label: {
                 Label("Complete", systemImage: "checkmark")
             }
@@ -80,28 +88,25 @@ struct TodoCardView: View {
                 Label("Delete", systemImage: "trash")
             }
         }
-        .sheet(isPresented: $isEditing) {
-            TodoFormView(todo: Binding(
-                get: { todo },
-                set: { updated in
-                    if let updated {
-                        todo = updated
-                    }
-                }
-            ))
+        .sheet(isPresented: $editSheet) {
+            TodoFormView(mode: .edit(todo))
         }
+        
+        .transition(.move(edge: .top).combined(with: .opacity))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .listRowInsets(.init())
     }
 }
 
 #Preview {
     List {
-        TodoCardView(todo: .constant(
-            Todo(
+        TodoCardView(todo: Todo(
                 title: "Testing",
                 desc: "This is a testing task",
                 isComplete: false
             )
-        ))
+        )
         .transition(.move(edge: .top).combined(with: .opacity))
         .listRowSeparator(.hidden)
         .listRowBackground(Color.clear)

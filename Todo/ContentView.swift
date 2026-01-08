@@ -1,66 +1,79 @@
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
-    @EnvironmentObject var data: Todos
+    @Environment(\.modelContext) private var modelContext
+    // @EnvironmentObject var data: Todos
+    @Query(sort: \Todo.dateCreated, order: .reverse) private var todos: [Todo]
     
-    @State private var isCreating: Bool = false
     @State private var newTodo: Todo? = nil
+    @State private var createSheet: Bool = false
+    @State private var showEmptyState: Bool = false
     
     var body: some View {
         NavigationStack {
-            ZStack(alignment: .top) {
-                Color(hex: "#333").ignoresSafeArea()
-                VStack {
-                    if data.todos.isEmpty {
-                        Text("Seems like there's no tasks here..  try adding one!")
-                            .padding(.top, 24)
+            VStack {
+                if todos.isEmpty {
+                    Text("Seems like there's no tasks here..  try adding one!")
+                        .padding(24)
+                        .foregroundColor(.primary)
+                        .fontWeight(.medium)
+                        .multilineTextAlignment(.center)
+                        .opacity(showEmptyState ? 1: 0)
+                        .offset(y: showEmptyState ? 0 : 16)
+//                        .transition(.asymmetric(
+//                            insertion: .move(edge: .bottom).combined(with: .opacity),
+//                            removal: .move(edge: .top).combined(with: .opacity)
+//                        ))
+                        .onAppear { withAnimation(.spring()) { showEmptyState = true } }
+                        .onDisappear { showEmptyState = false }
+                } else {
+                    TodoListView(todos: todos, onDelete: { todo in
+                        let deleted = todo
+                        modelContext.delete(deleted)
+                        do {
+                            try modelContext.save()
+                        } catch {
+                            modelContext.insert(deleted)
+                        }
+                    })
+                }
+            }
+            .animation(.spring(), value: todos.isEmpty)
+            
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        createSheet = true
+                    } label: {
+                        Text("New")
                             .foregroundColor(.white)
-                            .fontWeight(.medium)
-                            .multilineTextAlignment(.center)
-                    } else {
-                        List {
-                            ForEach($data.todos) { $todo in
-                                TodoCardView(todo: $todo, onDelete: {
-                                    if let index = data.todos.firstIndex(of: todo) {
-                                        withAnimation(.spring) {
-                                            data.todos.remove(at: index)
-                                        }
-                                    }
-                                })
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Color.clear)
-                                .listRowInsets(.init())
-                                .padding(.vertical, 8)
-                            }
-                        }
-                        .listStyle(.plain)
-                        .scrollContentBackground(.hidden)
-                        .animation(.spring, value: data.todos)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
                 }
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button {
-                            isCreating = true
-                        } label: {
-                            Text("New")
-                                .foregroundColor(.white)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.regular)
-                    }
+                
+                ToolbarItem(placement: .cancellationAction) {
+                    LogOutButton()
                 }
-                .sheet(isPresented: $isCreating) {
-                    TodoFormView(todo: $newTodo)
-                }
-                .padding()
+            }
+            .sheet(isPresented: $createSheet) {
+                TodoFormView(mode: TodoFormView.Mode.create)
             }
         }
     }
 }
 
 #Preview {
-    ContentView()
-        .environmentObject(Todos())
+    let schema = Schema([Todo.self])
+    let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: schema, configurations: [configuration])
+
+    let context = container.mainContext
+    context.insert(
+        Todo(title: "Buy groceries", desc: "Milk, eggs, bread")
+    )
+
+    return ContentView()
+        .modelContainer(container)
 }

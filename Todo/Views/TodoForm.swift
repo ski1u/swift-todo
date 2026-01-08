@@ -1,35 +1,47 @@
 import SwiftUI
+import SwiftData
 
 struct TodoFormView: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject var data: Todos
+    @Environment(\.modelContext) private var modelContext
+    // @EnvironmentObject var data: Todos
     
-    @Binding var todo: Todo?
-    var isEditing: Bool { todo != nil }
+    let mode: Mode
+    
+    @State private var title: String = ""
+    @State private var desc: String = ""
+    
+    var isEditing: Bool {
+        if case .edit = mode { return true }
+        else { return false }
+    }
     
     @State var editedTodo: Todo = Todo(title: "", desc: "")
     @State private var titleError: String? = nil
-    @State private var descError: String? = nil
     
     @FocusState private var focusedField: Field?
     enum Field { case title, desc }
+    enum Mode {
+        case create
+        case edit(Todo)
+    }
     
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
-                Color(hex: "#222").ignoresSafeArea()
+                Color(.systemBackground).ignoresSafeArea()
                 VStack(alignment: .leading) {
                     ZStack(alignment: .leading) {
                         if editedTodo.title.isEmpty {
                             Text("Task Title")
-                                .foregroundColor(Color(hex: "#999"))
+                                .foregroundColor(.secondary)
                                 .bold()
                                 .font(.title)
                         }
                         TextField("Task Title", text: $editedTodo.title)
                             .textFieldStyle(.plain)
                             .font(.title)
-                            .foregroundColor(.white)
+                            .foregroundColor(.primary)
                             .bold()
                             .background(Color.clear)
                             .scrollContentBackground(.hidden)
@@ -51,10 +63,9 @@ struct TodoFormView: View {
                                 .padding(.leading, 4)
                                 .padding(.top, 8)
                         }
-                        
                         TextEditor(text: $editedTodo.desc)
                             .frame(maxHeight: 200)
-                            .foregroundColor(.white)
+                            .foregroundColor(.secondary)
                             .scrollContentBackground(.hidden)
                             .background(Color.clear)
                             .focused($focusedField, equals: .desc)
@@ -66,11 +77,7 @@ struct TodoFormView: View {
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
-                            if isEditing {
-                                saveChanges()
-                            } else {
-                                createTodo()
-                            }
+                            commit()
                         } label: {
                             Text(isEditing ? "Save" : "Create")
                                 .foregroundColor(.white)
@@ -81,10 +88,11 @@ struct TodoFormView: View {
                     }
                 }
                 .onAppear {
-                    if let existing = todo {
-                        editedTodo = existing
-                    } else {
+                    switch mode {
+                    case .create:
                         editedTodo = Todo(title: "", desc: "")
+                    case .edit(let todo):
+                        editedTodo = todo
                     }
                 }
                 .padding()
@@ -94,6 +102,7 @@ struct TodoFormView: View {
 }
 
 extension TodoFormView {
+    @discardableResult
     func validateTitle() -> Bool {
         if editedTodo.title.trimmingCharacters(in: .whitespaces).isEmpty {
             titleError = "Title cannot be empty."
@@ -103,34 +112,40 @@ extension TodoFormView {
         return true
     }
     
-    func saveChanges() -> Void {
+    func commit() -> Void {
         guard isFormValid else { return }
         
-        todo = editedTodo
-        todo?.dateUpdated = .now
-        dismiss()
-    }
-    
-    func createTodo() -> Void {
-        guard isFormValid else { return }
-        
-        withAnimation(.spring) {
-            data.todos.insert(editedTodo, at: 0)
+        switch mode {
+        case .create:
+            withAnimation(.spring) {
+                let new = Todo(
+                    title: editedTodo.title,
+                    desc: editedTodo.desc,
+                    isComplete: false,
+                    dateCreated: .now,
+                    dateUpdated: .now
+                )
+                // data.todos.insert(editedTodo, at: 0)
+                modelContext.insert(new)
+            }
+        case .edit(let todo):
+            todo.title = editedTodo.title
+            todo.desc = editedTodo.desc
+            todo.dateUpdated = .now
+            
         }
-    
-        editedTodo = Todo(title: "", desc: "")
+        try? modelContext.save()
         dismiss()
     }
 
     var isFormValid: Bool {
-        titleError == nil
+        !editedTodo.title.trimmingCharacters(in: .whitespaces).isEmpty
     }
 }
 
 #Preview {
-    TodoFormView(todo: .constant(Todo(
+    TodoFormView(mode: TodoFormView.Mode.edit(Todo(
         title: "Testing",
-        desc: "This is a testing task",
-        isComplete: false
+        desc: "Testing task"
     )))
 }
